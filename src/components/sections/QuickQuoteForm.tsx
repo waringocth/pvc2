@@ -1,11 +1,16 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { type FormEvent, useRef } from "react";
 import { SERVICES } from "@/lib/constants";
 
+const trackingTimeoutMs = 750;
+
 export function QuickQuoteForm({ whatsappLink }: { whatsappLink: string }) {
+  const redirectTimer = useRef<number | null>(null);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (redirectTimer.current !== null) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -28,7 +33,21 @@ export function QuickQuoteForm({ whatsappLink }: { whatsappLink: string }) {
       `Telefon: ${phone}`,
       `Hizmet: ${service.title}`,
     ].join("\n"));
-    window.location.assign(destination.toString());
+    const openWhatsApp = () => {
+      if (redirectTimer.current !== timer) return;
+      window.clearTimeout(timer);
+      redirectTimer.current = null;
+      window.location.assign(destination.toString());
+    };
+
+    const timer = window.setTimeout(openWhatsApp, trackingTimeoutMs);
+    redirectTimer.current = timer;
+    const tagWindow = window as Window & { dataLayer?: unknown[] };
+    (tagWindow.dataLayer ??= []).push({
+      event: "whatsapp_quote_submit",
+      eventCallback: openWhatsApp,
+      eventTimeout: trackingTimeoutMs,
+    });
   }
 
   return (
