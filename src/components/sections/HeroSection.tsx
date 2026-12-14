@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Check, MessageCircle, Phone } from "lucide-react";
-import { COMPANY_INFO, CONTACT_INFO, SERVICES } from "@/lib/constants";
+import { COMPANY_INFO, CONTACT_INFO } from "@/lib/constants";
+import { QuickQuoteForm } from "./QuickQuoteForm";
 
 const phoneLink = CONTACT_INFO.find((contact) => contact.type === "phone")!.href;
 const whatsappLink = CONTACT_INFO.find((contact) => contact.type === "whatsapp")!.href;
@@ -25,17 +26,7 @@ export function HeroSection() {
         </div>
         <div className="quote-panel">
           <h2 id="quote-title">Hızlı Teklif Al</h2>
-          <form className="quote-form" aria-labelledby="quote-title">
-            <label>Adınız Soyadınız<input type="text" autoComplete="name" placeholder="Örn. Ahmet Yılmaz" /></label>
-            <label>Telefon Numaranız<input type="tel" autoComplete="tel" placeholder="Örn. 05xx xxx xx xx" /></label>
-            <label>Hizmet Seçiniz
-              <select defaultValue="">
-                <option value="">Hizmet Seçiniz</option>
-                {SERVICES.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}
-              </select>
-            </label>
-            <button type="button" className="action-primary">Ücretsiz Teklif İste</button>
-          </form>
+          <QuickQuoteForm whatsappLink={whatsappLink} />
           <p>Veya hemen arayın <a href={phoneLink} className="action-link">{COMPANY_INFO.phoneFormatted}</a></p>
         </div>
       </div>
